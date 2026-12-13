@@ -11,13 +11,29 @@ services:
       timeout: 5s
       retries: 10
 
-  app:
+  migrate:
     build: .
+    command: sh -c "npx prisma migrate deploy && npx prisma db seed"
     environment:
       DATABASE_URL: postgresql://postgres:postgres@db:5432/postgres
     depends_on:
       db:
         condition: service_healthy
+    restart: "no"
+
+  app:
+    build: .
+    command: sh -c "npm run start:prod"
+    environment:
+      DATABASE_URL: postgresql://postgres:postgres@db:5432/postgres
+      PORT: 3000
+    depends_on:
+      db:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    deploy:
+      replicas: 2
 
   nginx:
     image: nginx:alpine

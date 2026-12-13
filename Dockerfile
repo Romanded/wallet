@@ -1,5 +1,8 @@
-FROM node:alpine
+FROM node:24-alpine
+
+COPY package*.json ./
+COPY prisma ./prisma
+RUN npm install --verbose
 
 COPY . .
-
-CMD ["npm", "run", "start:prod"]
+RUN npm run build
